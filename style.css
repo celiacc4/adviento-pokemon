@@ -185,18 +185,24 @@ body {
 
 /* ===== Pegatinas ===== */
 /* Pegatinas sueltas por el fondo, con borde blanco recortado */
-.stickers { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.stickers { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 .sticker {
   position: absolute;
   display: flex; align-items: center;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
   transform: translate(-50%, -50%) rotate(var(--r, 0deg));
+  transition: scale .15s;
   filter:
     drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff)
     drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)
     drop-shadow(0 3px 4px #0004);
 }
 .sticker img { display: block; width: var(--s, 80px); height: var(--s, 80px); object-fit: contain; }
-.sticker.abrazo img + img { margin-left: calc(var(--s, 80px) * -0.3); transform: scaleX(-1); }
+.sticker:hover { scale: 1.08; }
+.sticker.drag { cursor: grabbing; scale: 1.15; }
 
 /* ===== Cupón ===== */
 dialog {
@@ -245,9 +251,11 @@ dialog::backdrop { background: #1f244099; backdrop-filter: blur(3px); }
   to { transform: translate(var(--x), var(--y)) scale(1.2); opacity: 0; }
 }
 
-/* Móvil: pegatinas arriba y abajo */
+/* Móvil: pegatinas más pequeñas */
 @media (max-width: 900px) {
   .sticker { scale: .6; }
+  .sticker:hover { scale: .65; }
+  .sticker.drag { scale: .7; }
 }
 
 @media (prefers-reduced-motion: reduce) {

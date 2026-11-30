@@ -18,20 +18,36 @@ const REGALOS = [
   { emo: "🔥", titulo: "Una noche de pasión", desc: "Una noche solo para nosotros dos… 😏", tipo: "Fuego" },
 ];
 
-// Pegatinas pequeñas repartidas alrededor (imágenes de stickers/).
+// Pegatinas repartidas alrededor (archivos de stickers/). Se pueden arrastrar.
 // x, y = posición en % de la pantalla; r = giro; s = tamaño en px.
 // Si falta una imagen, esa pegatina simplemente no sale.
 const STICKERS = [
-  { imgs: ["mcqueen-sally"], x: 7, y: 10, r: -10, s: 120 },
-  { imgs: ["garchomp"], x: 4, y: 42, r: 8, s: 85 },
-  { imgs: ["walle-eva"], x: 7, y: 74, r: -6, s: 115 },
-  { imgs: ["giratina"], x: 91, y: 8, r: 10, s: 90 },
-  { imgs: ["piplup-oshawott"], x: 92, y: 42, r: -8, s: 100 },
-  { imgs: ["mcqueen-sally"], x: 90, y: 76, r: 8, s: 95 },
-  { imgs: ["piplup-oshawott"], x: 16, y: 92, r: -5, s: 70 },
-  { imgs: ["garchomp"], x: 82, y: 93, r: 12, s: 60 },
-  { imgs: ["giratina"], x: 17, y: 3, r: -14, s: 55 },
+  { img: "mcqueen-sally.png", x: 7, y: 10, r: -10, s: 120 },
+  { img: "garchomp.png", x: 4, y: 42, r: 8, s: 85 },
+  { img: "walle-eva.png", x: 7, y: 74, r: -6, s: 115 },
+  { img: "giratina.png", x: 91, y: 8, r: 10, s: 90 },
+  { img: "piplup-oshawott.png", x: 92, y: 42, r: -8, s: 100 },
+  { img: "mcqueen-sally.png", x: 90, y: 76, r: 8, s: 95 },
+  { img: "piplup-oshawott.png", x: 16, y: 92, r: -5, s: 70 },
+  { img: "garchomp.png", x: 82, y: 93, r: 12, s: 60 },
+  { img: "giratina.png", x: 17, y: 3, r: -14, s: 55 },
+  // Corazones, flores y estrellas
+  { img: "heart.svg", x: 14, y: 26, r: -12, s: 40 },
+  { img: "heart-red.svg", x: 3, y: 58, r: 10, s: 34 },
+  { img: "flower.svg", x: 13, y: 60, r: 0, s: 44 },
+  { img: "daisy.svg", x: 3, y: 88, r: 15, s: 40 },
+  { img: "star.svg", x: 15, y: 46, r: 8, s: 32 },
+  { img: "heart-red.svg", x: 85, y: 24, r: 12, s: 42 },
+  { img: "flower.svg", x: 96, y: 24, r: 20, s: 36 },
+  { img: "daisy.svg", x: 84, y: 58, r: -10, s: 46 },
+  { img: "heart.svg", x: 96, y: 60, r: -8, s: 32 },
+  { img: "star.svg", x: 96, y: 92, r: -12, s: 38 },
+  { img: "flower.svg", x: 30, y: 95, r: 10, s: 34 },
+  { img: "heart.svg", x: 70, y: 96, r: 6, s: 30 },
+  { img: "star.svg", x: 30, y: 3, r: 18, s: 28 },
+  { img: "daisy.svg", x: 76, y: 4, r: -6, s: 34 },
 ];
+const POS_KEY = "adviento-pegatinas";
 
 const KEY = "adviento-abiertos";
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -66,22 +82,56 @@ function fechaBonita(f) {
 }
 
 // ===== Pegatinas =====
-STICKERS.forEach((s) => {
+// Recuerda dónde dejó cada pegatina
+const posGuardadas = JSON.parse(localStorage.getItem(POS_KEY) || "{}");
+let capaTop = 10;
+
+STICKERS.forEach((s, i) => {
+  const pos = posGuardadas[i] || s;
   const el = document.createElement("div");
-  el.className = "sticker" + (s.abrazo ? " abrazo" : "");
-  el.style.left = s.x + "%";
-  el.style.top = s.y + "%";
+  el.className = "sticker";
+  el.style.left = pos.x + "%";
+  el.style.top = pos.y + "%";
   el.style.setProperty("--r", s.r + "deg");
   el.style.setProperty("--s", s.s + "px");
-  s.imgs.forEach((id) => {
-    const img = document.createElement("img");
-    img.src = `stickers/${id}.png`;
-    img.alt = "";
-    img.onerror = () => { img.remove(); if (!el.querySelector("img")) el.remove(); };
-    el.append(img);
-  });
+  const img = document.createElement("img");
+  img.src = `stickers/${s.img}`;
+  img.alt = "";
+  img.draggable = false;
+  img.onerror = () => el.remove();
+  el.append(img);
+  arrastrable(el, i);
   $("stickers").append(el);
 });
+
+function arrastrable(el, i) {
+  let dx = 0, dy = 0;
+  el.addEventListener("pointerdown", (ev) => {
+    ev.preventDefault();
+    el.setPointerCapture(ev.pointerId);
+    el.classList.add("drag");
+    el.style.zIndex = ++capaTop;
+    const r = el.getBoundingClientRect();
+    dx = ev.clientX - (r.left + r.width / 2);
+    dy = ev.clientY - (r.top + r.height / 2);
+  });
+  el.addEventListener("pointermove", (ev) => {
+    if (!el.hasPointerCapture(ev.pointerId)) return;
+    const x = Math.min(100, Math.max(0, ((ev.clientX - dx) / innerWidth) * 100));
+    const y = Math.min(100, Math.max(0, ((ev.clientY - dy) / innerHeight) * 100));
+    el.style.left = x + "%";
+    el.style.top = y + "%";
+  });
+  const soltar = (ev) => {
+    if (!el.classList.contains("drag")) return;
+    el.classList.remove("drag");
+    if (el.hasPointerCapture(ev.pointerId)) el.releasePointerCapture(ev.pointerId);
+    posGuardadas[i] = { x: parseFloat(el.style.left), y: parseFloat(el.style.top) };
+    localStorage.setItem(POS_KEY, JSON.stringify(posGuardadas));
+  };
+  el.addEventListener("pointerup", soltar);
+  el.addEventListener("pointercancel", soltar);
+}
 
 // ===== Caja =====
 const slots = REGALOS.map((g, i) => {
