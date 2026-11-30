@@ -18,14 +18,14 @@ const REGALOS = [
   { emo: "🔥", titulo: "Una noche de pasión", desc: "Una noche solo para nosotros dos… 😏", tipo: "Fuego" },
 ];
 
-// Pegatinas. Si existe stickers/<id>.png se usa la imagen; si no, se ven los emojis.
+// Pegatinas: imágenes de la carpeta stickers/. Si falta una imagen, se ve el emoji.
 const STICKERS = [
-  { id: "mcqueen-sally", emo: "🏎️💕🚙", txt: "Rayo & Sally", c: "#dc2626", r: -8, lado: "L" },
-  { id: "walle-eva", emo: "🤖💚🌱", txt: "WALL·E & EVA", c: "#ca8a04", r: 6, lado: "L" },
-  { id: "mickey-minnie", emo: "🐭❤️🎀", txt: "Mickey & Minnie", c: "#e11d48", r: -4, lado: "L" },
-  { id: "garchomp", emo: "🦈🐉", txt: "Garchomp", c: "#1d4ed8", r: 7, lado: "R" },
-  { id: "giratina", emo: "👻🐉", txt: "Giratina", c: "#7c3aed", r: -6, lado: "R" },
-  { id: "piplup-oshawott", emo: "🐧🤗🦦", txt: "Piplup & Oshawott", c: "#0284c7", r: 5, lado: "R" },
+  { imgs: ["mcqueen-sally"], emo: "🏎️💕🚙", alt: "Rayo McQueen y Sally", r: -8, lado: "L" },
+  { imgs: ["walle-eva"], emo: "🤖💚🌱", alt: "WALL·E y EVA", r: 6, lado: "L" },
+  { imgs: ["mickey-minnie"], emo: "🐭❤️🎀", alt: "Mickey y Minnie", r: -4, lado: "L" },
+  { imgs: ["garchomp"], emo: "🦈🐉", alt: "Garchomp", r: 7, lado: "R" },
+  { imgs: ["giratina"], emo: "👻🐉", alt: "Giratina", r: -6, lado: "R" },
+  { imgs: ["piplup", "oshawott"], emo: "🐧🤗🦦", alt: "Piplup y Oshawott abrazados", r: 5, lado: "R", abrazo: true },
 ];
 
 const KEY = "adviento-abiertos";
@@ -64,19 +64,22 @@ function fechaBonita(f) {
 STICKERS.forEach((s) => {
   const fig = document.createElement("figure");
   fig.className = "sticker";
+  if (s.abrazo) fig.classList.add("abrazo");
   fig.style.setProperty("--r", s.r + "deg");
-  fig.style.setProperty("--c", s.c);
-  const img = document.createElement("img");
-  img.src = `stickers/${s.id}.png`;
-  img.alt = s.txt;
-  img.onerror = () => img.remove();
+  fig.setAttribute("role", "img");
+  fig.setAttribute("aria-label", s.alt);
+  s.imgs.forEach((id) => {
+    const img = document.createElement("img");
+    img.src = `stickers/${id}.png`;
+    img.alt = "";
+    img.onerror = () => img.remove();
+    fig.append(img);
+  });
   const emo = document.createElement("span");
   emo.className = "emo";
   emo.setAttribute("aria-hidden", "true");
   emo.textContent = s.emo;
-  const cap = document.createElement("figcaption");
-  cap.textContent = s.txt;
-  fig.append(img, emo, cap);
+  fig.append(emo);
   $(s.lado === "L" ? "stickersLeft" : "stickersRight").append(fig);
 });
 

@@ -192,23 +192,20 @@ body {
 }
 .sticker {
   margin: 0;
+  display: flex; align-items: center; justify-content: center;
   background: #fff;
-  border-radius: 22px;
-  padding: 12px 14px 10px;
+  border-radius: 26px;
+  padding: 10px;
   box-shadow: 0 0 0 4px #fff, 0 6px 14px #0003;
   transform: rotate(var(--r, 0deg));
-  text-align: center;
-  max-width: 180px;
   transition: transform .2s;
 }
 .sticker:hover { transform: rotate(0) scale(1.06); }
-.sticker img { display: block; max-width: 150px; max-height: 150px; margin: 0 auto; }
+.sticker img { display: block; width: 150px; height: 150px; object-fit: contain; }
+.sticker.abrazo img { width: 105px; height: 105px; }
+.sticker.abrazo img + img { margin-left: -28px; transform: scaleX(-1); }
 .sticker .emo { display: block; font-size: 40px; line-height: 1.2; }
 .sticker img + .emo { display: none; }
-.sticker figcaption {
-  font-weight: 800; font-size: 14px; margin-top: 6px;
-  color: var(--c, var(--pink2));
-}
 
 /* ===== Cupón ===== */
 dialog {
@@ -262,8 +259,8 @@ dialog::backdrop { background: #1f244099; backdrop-filter: blur(3px); }
   .layout { grid-template-columns: 1fr; }
   .stickers { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 18px; }
   .stickers-left { order: -1; }
-  .sticker { max-width: 140px; }
-  .sticker img { max-width: 110px; max-height: 110px; }
+  .sticker img { width: 100px; height: 100px; }
+  .sticker.abrazo img { width: 75px; height: 75px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
