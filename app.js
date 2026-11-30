@@ -18,14 +18,19 @@ const REGALOS = [
   { emo: "🔥", titulo: "Una noche de pasión", desc: "Una noche solo para nosotros dos… 😏", tipo: "Fuego" },
 ];
 
-// Pegatinas: imágenes de la carpeta stickers/. Si falta una imagen, se ve el emoji.
+// Pegatinas pequeñas repartidas alrededor (imágenes de stickers/).
+// x, y = posición en % de la pantalla; r = giro; s = tamaño en px.
+// Si falta una imagen, esa pegatina simplemente no sale.
 const STICKERS = [
-  { imgs: ["mcqueen-sally"], emo: "🏎️💕🚙", alt: "Rayo McQueen y Sally", r: -8, lado: "L" },
-  { imgs: ["walle-eva"], emo: "🤖💚🌱", alt: "WALL·E y EVA", r: 6, lado: "L" },
-  { imgs: ["mickey-minnie"], emo: "🐭❤️🎀", alt: "Mickey y Minnie", r: -4, lado: "L" },
-  { imgs: ["garchomp"], emo: "🦈🐉", alt: "Garchomp", r: 7, lado: "R" },
-  { imgs: ["giratina"], emo: "👻🐉", alt: "Giratina", r: -6, lado: "R" },
-  { imgs: ["piplup", "oshawott"], emo: "🐧🤗🦦", alt: "Piplup y Oshawott abrazados", r: 5, lado: "R", abrazo: true },
+  { imgs: ["mcqueen-sally"], x: 4, y: 8, r: -10, s: 90 },
+  { imgs: ["garchomp"], x: 3, y: 40, r: 8, s: 85 },
+  { imgs: ["walle-eva"], x: 6, y: 72, r: -6, s: 90 },
+  { imgs: ["giratina"], x: 90, y: 6, r: 10, s: 90 },
+  { imgs: ["mickey-minnie"], x: 92, y: 38, r: -8, s: 85 },
+  { imgs: ["piplup", "oshawott"], x: 89, y: 72, r: 6, s: 70, abrazo: true },
+  { imgs: ["piplup", "oshawott"], x: 15, y: 90, r: -5, s: 55, abrazo: true },
+  { imgs: ["garchomp"], x: 80, y: 92, r: 12, s: 60 },
+  { imgs: ["giratina"], x: 16, y: 2, r: -14, s: 55 },
 ];
 
 const KEY = "adviento-abiertos";
@@ -62,25 +67,20 @@ function fechaBonita(f) {
 
 // ===== Pegatinas =====
 STICKERS.forEach((s) => {
-  const fig = document.createElement("figure");
-  fig.className = "sticker";
-  if (s.abrazo) fig.classList.add("abrazo");
-  fig.style.setProperty("--r", s.r + "deg");
-  fig.setAttribute("role", "img");
-  fig.setAttribute("aria-label", s.alt);
+  const el = document.createElement("div");
+  el.className = "sticker" + (s.abrazo ? " abrazo" : "");
+  el.style.left = s.x + "%";
+  el.style.top = s.y + "%";
+  el.style.setProperty("--r", s.r + "deg");
+  el.style.setProperty("--s", s.s + "px");
   s.imgs.forEach((id) => {
     const img = document.createElement("img");
     img.src = `stickers/${id}.png`;
     img.alt = "";
-    img.onerror = () => img.remove();
-    fig.append(img);
+    img.onerror = () => { img.remove(); if (!el.querySelector("img")) el.remove(); };
+    el.append(img);
   });
-  const emo = document.createElement("span");
-  emo.className = "emo";
-  emo.setAttribute("aria-hidden", "true");
-  emo.textContent = s.emo;
-  fig.append(emo);
-  $(s.lado === "L" ? "stickersLeft" : "stickersRight").append(fig);
+  $("stickers").append(el);
 });
 
 // ===== Caja =====
