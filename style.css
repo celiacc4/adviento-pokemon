@@ -1,0 +1,271 @@
+:root {
+  --ink: #1f2440;
+  --navy: #2d3270;
+  --sky: #7dd3fc;
+  --sky2: #38bdf8;
+  --pink: #f9a8d4;
+  --pink2: #ec4899;
+  --red: #ef4444;
+  --gold: #facc15;
+  --cream: #fff8ec;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Nunito", system-ui, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 15% 20%, #ffffff55 0 2px, transparent 3px) 0 0 / 60px 60px,
+    linear-gradient(160deg, #c4b5fd, #f9a8d4 55%, #fde68a);
+  overflow-x: hidden;
+}
+
+/* Nieve suave de fondo */
+.snow {
+  position: fixed; inset: 0; pointer-events: none;
+  background-image:
+    radial-gradient(#fff 1.5px, transparent 2px),
+    radial-gradient(#fff 1px, transparent 1.5px);
+  background-size: 90px 90px, 50px 50px;
+  background-position: 0 0, 25px 35px;
+  opacity: .6;
+  animation: snow 18s linear infinite;
+}
+@keyframes snow { to { background-position: 0 900px, 25px 535px; } }
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 640px) 1fr;
+  gap: 24px;
+  align-items: center;
+  padding: 24px 16px 48px;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+.title {
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(14px, 3.2vw, 22px);
+  line-height: 1.6;
+  text-align: center;
+  color: #fff;
+  text-shadow: 3px 3px 0 var(--navy);
+  margin: 0 0 18px;
+}
+.title > span { color: var(--gold); }
+
+/* ===== La caja del PC Pokémon ===== */
+.box {
+  position: relative;
+  background: var(--navy);
+  border-radius: 22px;
+  padding: 10px;
+  box-shadow: 0 10px 0 #1b1f4d, 0 20px 40px #0004;
+}
+.bow {
+  position: absolute; top: -34px; right: -18px;
+  font-size: 58px; transform: rotate(18deg);
+  filter: drop-shadow(2px 3px 0 #0003);
+}
+.box-head {
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(var(--sky), var(--sky2));
+  border: 4px solid #fff;
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+}
+.box-head h2 {
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(10px, 2.4vw, 14px);
+  margin: 0; color: #fff;
+  text-shadow: 2px 2px 0 var(--navy);
+}
+.arrow { color: #fff; font-size: 18px; text-shadow: 2px 2px 0 var(--navy); }
+
+.wall {
+  border: 4px solid #fff;
+  border-radius: 14px;
+  padding: clamp(10px, 3vw, 22px);
+  background-color: #fbcfe8;
+  background-image:
+    radial-gradient(#ffffffaa 3px, transparent 3.5px),
+    radial-gradient(#f472b655 3px, transparent 3.5px);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(8px, 2vw, 16px);
+}
+
+.slot {
+  position: relative;
+  aspect-ratio: 1;
+  border: 3px solid #fff;
+  border-radius: 14px;
+  background: #ffffff99;
+  cursor: pointer;
+  display: grid; place-items: center;
+  font: inherit;
+  padding: 0;
+  transition: transform .15s, background .15s;
+}
+.slot:hover, .slot:focus-visible { transform: translateY(-3px); background: #fffd; }
+.slot:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
+
+.num {
+  position: absolute; top: 6px; left: 8px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 11px; color: var(--navy);
+}
+
+/* Poké Ball hecha con CSS */
+.ball {
+  width: 58%; aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: linear-gradient(var(--red) 0 45%, var(--ink) 45% 55%, #fff 55%);
+  position: relative;
+  box-shadow: inset -5px -5px 0 #0002;
+}
+.ball::after {
+  content: "";
+  position: absolute; left: 50%; top: 50%;
+  width: 32%; aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+}
+
+.slot.locked { cursor: not-allowed; }
+.slot.locked .ball { filter: grayscale(1); opacity: .5; }
+.slot.locked::after {
+  content: "🔒";
+  position: absolute; bottom: 4px; right: 6px;
+  font-size: 16px;
+}
+
+.slot.ready { background: #fff; box-shadow: 0 0 0 4px var(--gold), 0 0 18px var(--gold); }
+.slot.ready .ball { animation: wobble 1.6s ease-in-out infinite; }
+
+.slot .emo { display: none; font-size: clamp(26px, 6vw, 44px); }
+.slot.opened .ball { display: none; }
+.slot.opened .emo { display: block; }
+.slot.opened { background: #fff; }
+
+.slot.opening .ball { animation: shake .4s ease-in-out 3; }
+.slot.nope { animation: nope .35s; }
+
+@keyframes wobble { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+@keyframes shake { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-25deg); } 70% { transform: rotate(25deg); } }
+@keyframes nope { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+/* Panel de info, como la ficha del PC */
+.info {
+  display: flex; gap: 14px; align-items: center;
+  margin-top: 18px;
+  background: var(--cream);
+  border: 4px solid var(--navy);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 6px 0 var(--navy);
+}
+.info-ball {
+  flex: none; width: 40px; height: 40px; border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: linear-gradient(var(--pink2) 0 45%, var(--ink) 45% 55%, #fff 55%);
+}
+.info-title { margin: 0; font-weight: 800; font-size: 18px; }
+.info-text { margin: 4px 0 0; }
+
+/* ===== Pegatinas ===== */
+.stickers {
+  display: flex; flex-direction: column; gap: 26px;
+  align-items: center;
+}
+.sticker {
+  margin: 0;
+  background: #fff;
+  border-radius: 22px;
+  padding: 12px 14px 10px;
+  box-shadow: 0 0 0 4px #fff, 0 6px 14px #0003;
+  transform: rotate(var(--r, 0deg));
+  text-align: center;
+  max-width: 180px;
+  transition: transform .2s;
+}
+.sticker:hover { transform: rotate(0) scale(1.06); }
+.sticker img { display: block; max-width: 150px; max-height: 150px; margin: 0 auto; }
+.sticker .emo { display: block; font-size: 40px; line-height: 1.2; }
+.sticker img + .emo { display: none; }
+.sticker figcaption {
+  font-weight: 800; font-size: 14px; margin-top: 6px;
+  color: var(--c, var(--pink2));
+}
+
+/* ===== Cupón ===== */
+dialog {
+  border: none; padding: 0; background: transparent;
+  max-width: min(420px, 92vw);
+}
+dialog::backdrop { background: #1f244099; backdrop-filter: blur(3px); }
+.coupon {
+  background: var(--cream);
+  border: 4px dashed var(--pink2);
+  outline: 8px solid #fff;
+  border-radius: 20px;
+  padding: 24px 22px;
+  text-align: center;
+  animation: pop .35s ease-out;
+}
+@keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.caught {
+  font-family: "Press Start 2P", monospace;
+  font-size: 11px; color: var(--navy); margin: 0 0 10px;
+}
+.coupon-emoji { font-size: 64px; }
+.coupon-day { margin: 4px 0 0; font-weight: 800; color: var(--pink2); }
+.coupon h3 { font-size: 26px; margin: 6px 0 10px; }
+.coupon-desc { margin: 0 0 12px; }
+.coupon-type { margin: 0 0 6px; }
+.coupon-sign { margin: 0 0 18px; font-style: italic; }
+.btn {
+  font: inherit; font-weight: 800;
+  background: var(--red); color: #fff;
+  border: 3px solid var(--ink); border-radius: 999px;
+  padding: 10px 20px; cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink);
+}
+.btn:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+
+/* Corazones al abrir */
+.burst { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+.burst span {
+  position: absolute; font-size: 22px;
+  animation: fly 1.4s ease-out forwards;
+}
+@keyframes fly {
+  from { transform: translate(0, 0) scale(.5); opacity: 1; }
+  to { transform: translate(var(--x), var(--y)) scale(1.2); opacity: 0; }
+}
+
+/* Móvil: pegatinas arriba y abajo */
+@media (max-width: 1000px) {
+  .layout { grid-template-columns: 1fr; }
+  .stickers { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 18px; }
+  .stickers-left { order: -1; }
+  .sticker { max-width: 140px; }
+  .sticker img { max-width: 110px; max-height: 110px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
