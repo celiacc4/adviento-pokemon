@@ -14,7 +14,7 @@ const REGALOS = [
   { emo: "🛁", titulo: "Baño relajante", desc: "Velas, música suave y un baño calentito.", tipo: "Relax" },
   { emo: "🍝", titulo: "Cena hecha por mí", desc: "Te cocino tu cena favorita, con postre.", tipo: "Comida" },
   { emo: "🏆", titulo: "Ganar una discusión", desc: "Úsalo cuando quieras y tienes razón. Sin peros.", tipo: "Legendario" },
-  { emo: "🎁", titulo: "Una cita sorpresa", desc: "Yo lo organizo todo. Tú solo tienes que venir conmigo.", tipo: "Aventura" },
+  { emo: "🤗", titulo: "Una tarde de abrazos", desc: "Una tarde entera en el sofá, abrazados como Piplup y Oshawott.", tipo: "Mimos" },
   { emo: "🔥", titulo: "Una noche de pasión", desc: "Una noche solo para nosotros dos… 😏", tipo: "Fuego" },
 ];
 
