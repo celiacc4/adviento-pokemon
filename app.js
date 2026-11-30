@@ -22,15 +22,15 @@ const REGALOS = [
 // x, y = posición en % de la pantalla; r = giro; s = tamaño en px.
 // Si falta una imagen, esa pegatina simplemente no sale.
 const STICKERS = [
-  { imgs: ["mcqueen-sally"], x: 4, y: 8, r: -10, s: 90 },
-  { imgs: ["garchomp"], x: 3, y: 40, r: 8, s: 85 },
-  { imgs: ["walle-eva"], x: 6, y: 72, r: -6, s: 90 },
-  { imgs: ["giratina"], x: 90, y: 6, r: 10, s: 90 },
-  { imgs: ["mickey-minnie"], x: 92, y: 38, r: -8, s: 85 },
-  { imgs: ["piplup", "oshawott"], x: 89, y: 72, r: 6, s: 70, abrazo: true },
-  { imgs: ["piplup", "oshawott"], x: 15, y: 90, r: -5, s: 55, abrazo: true },
-  { imgs: ["garchomp"], x: 80, y: 92, r: 12, s: 60 },
-  { imgs: ["giratina"], x: 16, y: 2, r: -14, s: 55 },
+  { imgs: ["mcqueen-sally"], x: 7, y: 10, r: -10, s: 120 },
+  { imgs: ["garchomp"], x: 4, y: 42, r: 8, s: 85 },
+  { imgs: ["walle-eva"], x: 7, y: 74, r: -6, s: 115 },
+  { imgs: ["giratina"], x: 91, y: 8, r: 10, s: 90 },
+  { imgs: ["piplup-oshawott"], x: 92, y: 42, r: -8, s: 100 },
+  { imgs: ["mcqueen-sally"], x: 90, y: 76, r: 8, s: 95 },
+  { imgs: ["piplup-oshawott"], x: 16, y: 92, r: -5, s: 70 },
+  { imgs: ["garchomp"], x: 82, y: 93, r: 12, s: 60 },
+  { imgs: ["giratina"], x: 17, y: 3, r: -14, s: 55 },
 ];
 
 const KEY = "adviento-abiertos";
