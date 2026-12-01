@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="style.css?v=8" />
 </head>
 <body>
   <div class="snow" aria-hidden="true"></div>
@@ -40,20 +40,41 @@
     </main>
   </div>
 
+  <button type="button" class="bag-btn" id="bagBtn" aria-label="Abrir la mochila">
+    <span class="bag-icon" aria-hidden="true">🎒</span>
+    <span class="bag-label">Mochila</span>
+    <span class="bag-count" id="bagCount">0</span>
+  </button>
+
+  <dialog id="bag" class="bag" aria-labelledby="bagTitle">
+    <div class="bag-inner">
+      <h3 id="bagTitle">🎒 Mochila de vales</h3>
+      <p class="bag-hint">Pulsa un vale para usarlo.</p>
+      <p class="bag-empty" id="bagEmpty">Aún no hay vales. ¡Abre una Poké Ball!</p>
+      <ul class="bag-list" id="bagList"></ul>
+      <button type="button" class="btn" id="bagClose">Cerrar</button>
+    </div>
+  </dialog>
+
   <dialog id="modal" aria-labelledby="couponTitle">
-    <div class="coupon">
-      <p class="caught">¡Has atrapado un VALE!</p>
+    <div class="coupon" id="coupon">
+      <span class="stamp" aria-hidden="true">¡USADO!</span>
+      <p class="caught" id="caught">¡Has atrapado un VALE!</p>
       <div class="coupon-emoji" id="couponEmoji" aria-hidden="true"></div>
       <p class="coupon-day" id="couponDay"></p>
       <h3 id="couponTitle"></h3>
       <p class="coupon-desc" id="couponDesc"></p>
       <p class="coupon-type">Tipo: <strong id="couponType"></strong></p>
       <p class="coupon-sign">Canjeable conmigo cuando quieras ❤</p>
-      <button type="button" class="btn" id="closeModal">¡Guardar en la mochila!</button>
+      <div class="coupon-btns">
+        <button type="button" class="btn" id="closeModal">¡Guardar en la mochila!</button>
+        <button type="button" class="btn btn-use" id="useBtn" hidden>Usar vale</button>
+        <button type="button" class="btn btn-back" id="backBtn" hidden>Volver a la mochila</button>
+      </div>
     </div>
   </dialog>
 
   <div class="burst" id="burst" aria-hidden="true"></div>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

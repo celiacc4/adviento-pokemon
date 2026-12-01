@@ -7,7 +7,7 @@ const REGALOS = [
   { emo: "🧁", titulo: "Una merienda rica", desc: "Tú eliges qué merendamos y yo lo preparo (o lo compro 😇).", tipo: "Dulce" },
   { emo: "🎬", titulo: "Maratón de pelis", desc: "Manta, palomitas y las pelis que tú quieras, sin quejas.", tipo: "Mimos" },
   { emo: "💆", titulo: "Un masaje", desc: "Un masaje relajante de espalda, cuello o donde haga falta.", tipo: "Relax" },
-  { emo: "🥞", titulo: "Desayuno en la cama", desc: "Te despierto con el desayuno listo y bien bonito.", tipo: "Dulce" },
+  { emo: "🔥", titulo: "Una noche de pasión", desc: "Una noche solo para nosotros dos… 😏", tipo: "Fuego" },
   { emo: "🎮", titulo: "Tarde de videojuegos", desc: "Jugamos juntos a lo que tú elijas, Pokémon incluido.", tipo: "Diversión" },
   { emo: "🧺", titulo: "Picnic o paseo", desc: "Un plan al aire libre los dos solos, con snacks.", tipo: "Aventura" },
   { emo: "📅", titulo: "Tú eliges el plan", desc: "Un día entero en el que decides tú. Yo digo que sí.", tipo: "Poder" },
@@ -15,7 +15,7 @@ const REGALOS = [
   { emo: "🍝", titulo: "Cena hecha por mí", desc: "Te cocino tu cena favorita, con postre.", tipo: "Comida" },
   { emo: "🏆", titulo: "Ganar una discusión", desc: "Úsalo cuando quieras y tienes razón. Sin peros.", tipo: "Legendario" },
   { emo: "🤗", titulo: "Una tarde de abrazos", desc: "Una tarde entera en el sofá, abrazados como Piplup y Oshawott.", tipo: "Mimos" },
-  { emo: "🔥", titulo: "Una noche de pasión", desc: "Una noche solo para nosotros dos… 😏", tipo: "Fuego" },
+  { emo: "🥞", titulo: "Desayuno en la cama", desc: "Te despierto con el desayuno listo y bien bonito.", tipo: "Dulce" },
 ];
 
 // Pegatinas repartidas alrededor (archivos de stickers/). Se pueden arrastrar.
@@ -49,9 +49,16 @@ const STICKERS = [
 ];
 const POS_KEY = "adviento-pegatinas";
 
+// Se guarda en el navegador: cajas abiertas y vales usados
 const KEY = "adviento-abiertos";
+const USED_KEY = "adviento-usados";
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const abiertos = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
+const usados = new Set(JSON.parse(localStorage.getItem(USED_KEY) || "[]"));
+const guardar = () => {
+  localStorage.setItem(KEY, JSON.stringify([...abiertos]));
+  localStorage.setItem(USED_KEY, JSON.stringify([...usados]));
+};
 
 const $ = (id) => document.getElementById(id);
 const grid = $("grid");
@@ -139,7 +146,8 @@ const slots = REGALOS.map((g, i) => {
   b.type = "button";
   b.className = "slot";
   b.setAttribute("role", "listitem");
-  b.innerHTML = `<span class="num">${i + 1}</span><span class="ball" aria-hidden="true"></span><span class="emo" aria-hidden="true"></span>`;
+  b.innerHTML = `<span class="num">${i + 1}</span><span class="ball" aria-hidden="true"></span>` +
+    `<span class="ball-open" aria-hidden="true"><span class="half top"></span><span class="emo"></span><span class="half bottom"></span></span>`;
   b.addEventListener("click", () => pulsar(i));
   b.addEventListener("mouseenter", () => info(i));
   b.addEventListener("focus", () => info(i));
@@ -152,6 +160,7 @@ function pintar() {
     const e = estado(i);
     b.classList.remove("locked", "ready", "opened");
     b.classList.add(e);
+    b.classList.toggle("used", e === "opened" && usados.has(i));
     b.querySelector(".emo").textContent = e === "opened" ? REGALOS[i].emo : "";
     const txt = { locked: "bloqueada", ready: "lista para abrir", opened: "abierta" }[e];
     b.setAttribute("aria-label", `Caja ${i + 1}, ${txt}`);
@@ -199,7 +208,7 @@ function pulsar(i) {
     $("infoText").textContent = `La caja ${i + 1} se abre en ${cuentaAtras(fechaCaja(i))}.`;
     return;
   }
-  if (e === "opened") return mostrar(i);
+  if (e === "opened") return mostrar(i, "bolsa");
 
   // Abrir: la Poké Ball tiembla 3 veces y ¡atrapado!
   const b = slots[i];
@@ -207,22 +216,103 @@ function pulsar(i) {
   setTimeout(() => {
     b.classList.remove("opening");
     abiertos.add(i);
-    localStorage.setItem(KEY, JSON.stringify([...abiertos]));
+    guardar();
     pintar();
+    pintarMochila();
     corazones(b);
-    mostrar(i);
+    mostrar(i, "nuevo");
   }, reduceMotion ? 0 : 1250);
 }
 
-function mostrar(i) {
+// ===== Vale (ventana) =====
+let valeActual = null;
+function mostrar(i, modo) {
+  valeActual = i;
   const g = REGALOS[i];
+  $("caught").textContent = modo === "nuevo" ? "¡Has atrapado un VALE!" : "Vale de la mochila";
   $("couponEmoji").textContent = g.emo;
   $("couponDay").textContent = `Día ${i + 1}`;
   $("couponTitle").textContent = `Vale por: ${g.titulo}`;
   $("couponDesc").textContent = g.desc;
   $("couponType").textContent = g.tipo;
+  $("coupon").classList.toggle("used", usados.has(i));
+  $("coupon").classList.remove("stamping");
+  $("closeModal").hidden = modo !== "nuevo";
+  $("useBtn").hidden = modo === "nuevo" || usados.has(i);
+  $("useBtn").textContent = "Usar vale";
+  $("useBtn").dataset.paso = "1";
+  $("backBtn").hidden = modo === "nuevo";
+  if (bag.open) bag.close();
   modal.showModal();
-  $("closeModal").focus();
+  (modo === "nuevo" ? $("closeModal") : usados.has(i) ? $("backBtn") : $("useBtn")).focus();
+}
+
+function usarVale() {
+  const btn = $("useBtn");
+  // Primer toque: pide confirmar, para no gastarlo sin querer
+  if (btn.dataset.paso === "1") {
+    btn.dataset.paso = "2";
+    btn.textContent = "¿Seguro? ¡Sí, usarlo!";
+    return;
+  }
+  usados.add(valeActual);
+  guardar();
+  btn.hidden = true;
+  $("coupon").classList.add("used", "stamping");
+  $("caught").textContent = "¡Vale canjeado! 🎉";
+  confeti();
+  pintarMochila();
+  $("backBtn").focus();
+}
+
+// ===== Mochila =====
+const bag = $("bag");
+function pintarMochila() {
+  const lista = $("bagList");
+  lista.innerHTML = "";
+  const ids = [...abiertos].sort((a, b) => a - b);
+  const libres = ids.filter((i) => !usados.has(i)).length;
+  $("bagCount").textContent = libres;
+  $("bagEmpty").hidden = ids.length > 0;
+  ids.forEach((i) => {
+    const g = REGALOS[i];
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "bag-item" + (usados.has(i) ? " used" : "");
+    b.innerHTML = `<span class="bag-emo" aria-hidden="true"></span><span class="bag-day"></span><span class="bag-title"></span>`;
+    b.querySelector(".bag-emo").textContent = g.emo;
+    b.querySelector(".bag-day").textContent = `Día ${i + 1}` + (usados.has(i) ? " · USADO" : "");
+    b.querySelector(".bag-title").textContent = g.titulo;
+    b.addEventListener("click", () => mostrar(i, "bolsa"));
+    li.append(b);
+    lista.append(li);
+  });
+}
+
+function guardarEnMochila() {
+  modal.close();
+  const btn = $("bagBtn");
+  btn.classList.remove("bump");
+  void btn.offsetWidth;
+  btn.classList.add("bump");
+}
+
+function confeti() {
+  if (reduceMotion) return;
+  const colores = ["#ec4899", "#facc15", "#38bdf8", "#a78bfa", "#ef4444", "#34d399"];
+  const capa = $("burst");
+  for (let k = 0; k < 120; k++) {
+    const c = document.createElement("i");
+    c.className = "confeti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colores[k % colores.length];
+    c.style.setProperty("--d", (Math.random() * 0.8).toFixed(2) + "s");
+    c.style.setProperty("--t", (1.8 + Math.random() * 1.4).toFixed(2) + "s");
+    c.style.setProperty("--x", (Math.random() * 200 - 100).toFixed(0) + "px");
+    capa.append(c);
+    setTimeout(() => c.remove(), 3500);
+  }
 }
 
 function corazones(el) {
@@ -243,8 +333,13 @@ function corazones(el) {
   }
 }
 
-$("closeModal").addEventListener("click", () => modal.close());
+$("closeModal").addEventListener("click", guardarEnMochila);
+$("useBtn").addEventListener("click", usarVale);
+$("backBtn").addEventListener("click", () => { modal.close(); pintarMochila(); bag.showModal(); });
+$("bagBtn").addEventListener("click", () => { pintarMochila(); bag.showModal(); });
+$("bagClose").addEventListener("click", () => bag.close());
 modal.addEventListener("click", (ev) => { if (ev.target === modal) modal.close(); });
+bag.addEventListener("click", (ev) => { if (ev.target === bag) bag.close(); });
 grid.addEventListener("mouseleave", () => { actual = null; infoGeneral(); });
 
 // Cada segundo: cuenta atrás y desbloqueo a las 00:00
@@ -254,4 +349,5 @@ setInterval(() => {
 }, 1000);
 
 pintar();
+pintarMochila();
 infoGeneral();
